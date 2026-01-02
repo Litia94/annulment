@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>annulment</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap');
+
+  body {
+    background-color: #121212;
+    color: #9c91a8; /* くすんだ緑っぽい紫 */
+    font-family: 'Press Start 2P', monospace;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    font-size: 24px;
+  }
+
+  #display {
+    letter-spacing: 2px;
+  }
+</style>
+</head>
+<body>
+
+<div id="display"></div>
+
+<script>
+const sentences = [
+  "Are you looking for someone?",
+  "Are you looking for someone?",
+  "What I want to say is.",
+  "It's just about how foolish and stupid your actions were.",
+  "He has been restored.",
+  "You are foolish",
+  "I think it would be better to run away",
+  "And prepare",
+  "Why?",
+  "He will be there soon"
+];
+
+const display = document.getElementById('display');
+
+// 文字表示アニメーション + 読み上げ
+async function showAndSpeak(sentence) {
+  display.textContent = '';
+  for (let char of sentence) {
+    display.textContent = char;
+    await speak(char);
+    await sleep(300); // 文字間の表示時間（ms）
+  }
+}
+
+// 文字読み上げ
+function speak(text) {
+  return new Promise((resolve) => {
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = 'en-US';
+    utterance.pitch = 0.6; // 低め
+    utterance.rate = 0.9;  // 少しゆっくり
+    utterance.volume = 1.0;
+    utterance.onend = resolve;
+    // 少しノイズっぽくする方法として、voiceを男性系に指定
+    const voices = speechSynthesis.getVoices().filter(v => v.lang.startsWith('en') && v.name.toLowerCase().includes('male'));
+    if (voices.length > 0) utterance.voice = voices[0];
+    speechSynthesis.speak(utterance);
+  });
+}
+
+// sleep関数
+function sleep(ms) {
+  return new Promise(resolve => setTimeout(resolve, ms));
+}
+
+// 全文を順番に表示・読み上げ
+async function runAll() {
+  for (let sentence of sentences) {
+    await showAndSpeak(sentence);
+    await sleep(500); // 文の間の休止
+  }
+}
+
+// 音声APIの声の取得が非同期のため少し遅延して開始
+window.onload = () => {
+  speechSynthesis.onvoiceschanged = runAll;
+};
+</script>
+
+</body>
+</html>
